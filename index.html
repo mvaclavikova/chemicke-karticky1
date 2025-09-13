@@ -1,0 +1,301 @@
+<run script
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemické Kartičky</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .card-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+            perspective: 1000px;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            color: #fff;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border: 3px solid #6a11cb;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #fd746c 0%, #ff9068 100%);
+            border: 3px solid #fd746c;
+            transform: rotateY(180deg);
+        }
+
+        .card-symbol {
+            font-size: 8rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .card-text {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        button {
+            background-color: #2e2e4e;
+            color: #fff;
+            padding: 0.75rem 2rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        button:hover {
+            background-color: #4a4a6e;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            .card-symbol {
+                font-size: 6rem;
+            }
+            .card-text {
+                font-size: 1.25rem;
+            }
+            .nav-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center p-4 min-h-screen">
+    <div class="container mx-auto">
+        <h1 class="text-4xl md:text-5xl font-extrabold mb-8 text-center bg-clip-text text-transparent bg-gradient-to-r from-purple-500 to-blue-500">
+            Chemické Kartičky
+        </h1>
+        <div class="card-container">
+            <div id="flashcard" class="card">
+                <div class="card-front">
+                    <span id="symbol" class="card-symbol"></span>
+                </div>
+                <div class="card-back text-center">
+                    <p class="text-3xl font-bold mb-2">Český název:</p>
+                    <span id="czech-name" class="card-text"></span>
+                    <p class="text-3xl font-bold mt-4 mb-2">Latinský název:</p>
+                    <span id="latin-name" class="card-text"></span>
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-center gap-4 mt-8 flex-wrap">
+            <button id="previous-button" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full transition-all duration-300 transform hover:scale-105">
+                Předchozí
+            </button>
+            <button id="flip-button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full transition-all duration-300 transform hover:scale-105">
+                Překlopit
+            </button>
+            <button id="next-button" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full transition-all duration-300 transform hover:scale-105">
+                Další
+            </button>
+        </div>
+        <p id="card-counter" class="text-lg mt-4 text-gray-400">
+        </p>
+    </div>
+
+    <script>
+        const elements = [
+            { symbol: 'H', czech: 'Vodík', latin: 'Hydrogenium' },
+            { symbol: 'Li', czech: 'Lithium', latin: 'Lithium' },
+            { symbol: 'Na', czech: 'Sodík', latin: 'Natrium' },
+            { symbol: 'K', czech: 'Draslík', latin: 'Kalium' },
+            { symbol: 'Rb', czech: 'Rubidium', latin: 'Rubidium' },
+            { symbol: 'Cs', czech: 'Cesium', latin: 'Caesium' },
+            { symbol: 'Fr', czech: 'Francium', latin: 'Francium' },
+            { symbol: 'Be', czech: 'Beryllium', latin: 'Beryllium' },
+            { symbol: 'Mg', czech: 'Hořčík', latin: 'Magnesium' },
+            { symbol: 'Ca', czech: 'Vápník', latin: 'Calcium' },
+            { symbol: 'Sr', czech: 'Stroncium', latin: 'Strontium' },
+            { symbol: 'Ba', czech: 'Baryum', latin: 'Barium' },
+            { symbol: 'Ra', czech: 'Radium', latin: 'Radium' },
+            { symbol: 'Sc', czech: 'Skandium', latin: 'Scandium' },
+            { symbol: 'Ti', czech: 'Titan', latin: 'Titanium' },
+            { symbol: 'V', czech: 'Vanad', latin: 'Vanadium' },
+            { symbol: 'Cr', czech: 'Chrom', latin: 'Chromium' },
+            { symbol: 'Mn', czech: 'Mangan', latin: 'Manganum' },
+            { symbol: 'Fe', czech: 'Železo', latin: 'Ferrum' },
+            { symbol: 'Co', czech: 'Kobalt', latin: 'Cobaltum' },
+            { symbol: 'Ni', czech: 'Nikl', latin: 'Niccolum' },
+            { symbol: 'Cu', czech: 'Měď', latin: 'Cuprum' },
+            { symbol: 'Zn', czech: 'Zinek', latin: 'Zincum' },
+            { symbol: 'Y', czech: 'Yttrium', latin: 'Yttrium' },
+            { symbol: 'Zr', czech: 'Zirkonium', latin: 'Zirconium' },
+            { symbol: 'Nb', czech: 'Niob', latin: 'Niobium' },
+            { symbol: 'Mo', czech: 'Molybden', latin: 'Molybdaenum' },
+            { symbol: 'Tc', czech: 'Technecium', latin: 'Technetium' },
+            { symbol: 'Ru', czech: 'Ruthenium', latin: 'Ruthenium' },
+            { symbol: 'Rh', czech: 'Rhodium', latin: 'Rhodium' },
+            { symbol: 'Pd', czech: 'Palladium', latin: 'Palladium' },
+            { symbol: 'Ag', czech: 'Stříbro', latin: 'Argentum' },
+            { symbol: 'Cd', czech: 'Kadmium', latin: 'Cadmium' },
+            { symbol: 'Hf', czech: 'Hafnium', latin: 'Hafnium' },
+            { symbol: 'Ta', czech: 'Tantal', latin: 'Tantalum' },
+            { symbol: 'W', czech: 'Wolfram', latin: 'Wolframium' },
+            { symbol: 'Re', czech: 'Rhenium', latin: 'Rhenium' },
+            { symbol: 'Os', czech: 'Osmium', latin: 'Osmium' },
+            { symbol: 'Ir', czech: 'Iridium', latin: 'Iridium' },
+            { symbol: 'Pt', czech: 'Platina', latin: 'Platinum' },
+            { symbol: 'Au', czech: 'Zlato', latin: 'Aurum' },
+            { symbol: 'Hg', czech: 'Rtuť', latin: 'Hydrargyrum' }
+        ];
+
+        // Funkce pro zamíchání pole (Fisher-Yates shuffle)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        let currentIndex = 0;
+        const flashcard = document.getElementById('flashcard');
+        const symbolEl = document.getElementById('symbol');
+        const czechNameEl = document.getElementById('czech-name');
+        const latinNameEl = document.getElementById('latin-name');
+        const previousButton = document.getElementById('previous-button');
+        const flipButton = document.getElementById('flip-button');
+        const nextButton = document.getElementById('next-button');
+        const cardCounterEl = document.getElementById('card-counter');
+
+        // Zamíchání prvků při načtení
+        const shuffledElements = shuffleArray([...elements]);
+
+        function renderCard() {
+            const currentElement = shuffledElements[currentIndex];
+            symbolEl.textContent = currentElement.symbol;
+            czechNameEl.textContent = currentElement.czech;
+            latinNameEl.textContent = currentElement.latin;
+            updateCounter();
+            flashcard.classList.remove('flipped');
+        }
+
+        function updateCounter() {
+            cardCounterEl.textContent = `Kartička ${currentIndex + 1} z ${shuffledElements.length}`;
+        }
+
+        function flipCard() {
+            flashcard.classList.toggle('flipped');
+        }
+
+        previousButton.addEventListener('click', () => {
+            currentIndex = (currentIndex > 0) ? currentIndex - 1 : shuffledElements.length - 1;
+            renderCard();
+        });
+
+        nextButton.addEventListener('click', () => {
+            currentIndex = (currentIndex < shuffledElements.length - 1) ? currentIndex + 1 : 0;
+            renderCard();
+        });
+
+        flipButton.addEventListener('click', flipCard);
+        flashcard.addEventListener('click', flipCard);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                nextButton.click();
+            } else if (e.key === 'ArrowLeft') {
+                previousButton.click();
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === ' ') {
+                e.preventDefault();
+                flipButton.click();
+            }
+        });
+
+        // Add touch swipe support
+        let touchstartX = 0;
+        let touchendX = 0;
+
+        function handleGesture() {
+            if (touchendX < touchstartX) {
+                // Swipe left
+                nextButton.click();
+            }
+            if (touchendX > touchstartX) {
+                // Swipe right
+                previousButton.click();
+            }
+        }
+
+        flashcard.addEventListener('touchstart', e => {
+            touchstartX = e.changedTouches[0].screenX;
+        });
+
+        flashcard.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            handleGesture();
+        });
+
+        window.onload = renderCard;
+
+    </script>
+</body>
+</html>
